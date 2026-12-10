@@ -61,12 +61,14 @@ const { execFileSync, spawnSync } = require('child_process');
 // that fails on the first prompt.
 //
 // a is the default, b is /model opus. That is the owner's choice, not a price
-// ranking: MiMo is the pricier of the two and is still the default.
+// ranking. The default is Muse Ember 1.1's free endpoint: $0 per token, but
+// OpenRouter rate-limits free models per account (requests per minute and per
+// day), so a heavy day can see 429s -- /model opus switches to the paid one.
 const WANTED = {
   a: {
-    label: 'MiMo V2.6 Pro',
-    slug: 'xiaomi/mimo-v2.6-pro',
-    fuzzy: ['mimo', 'v2.6', 'pro'],
+    label: 'Muse Ember 1.1',
+    slug: 'meta/muse-ember-1.1:free',
+    fuzzy: ['muse', 'ember', '1.1'],
   },
   b: {
     label: 'GPT-6 Luna',
@@ -704,7 +706,7 @@ const STATUSLINE_SOURCE = String.raw`#!/usr/bin/env node
  *
  * Reads the documented status line payload on stdin and prints one line:
  *
- *   * mimo-v2.6-pro (default) | v59f677b cc 2.1.280 | ctx 12% | cache 91% | proj | main
+ *   * muse-ember-1.1:free (default) | v59f677b cc 2.1.280 | ctx 12% | cache 91% | proj | main
  *
  * Every field here is one Claude Code documents for status lines
  * (context_window.used_percentage, prompt_cache.hit_ratio, cost.total_cost_usd,
