@@ -12,14 +12,14 @@ single command — most of this guide is getting your machine ready to run it.
 
 Claude Code is a coding assistant that runs in your terminal and in VSCode. Normally it
 talks to Anthropic's servers and bills your Anthropic account. After this guide it will
-talk to **OpenRouter** instead, which lets you use models like Muse Ember and GPT-6 Luna and pay
+talk to **OpenRouter** instead, which lets you use models like Muse Ember and DeepSeek and pay
 per use.
 
 Three pieces are involved:
 
 ```
   Claude Code  ──►  OpenRouter  ──►  the actual model
-  (what you type)   (a website that   (Ember, Luna, …)
+  (what you type)   (a website that   (Ember, DeepSeek, …)
                      resells models)
 ```
 
@@ -234,14 +234,14 @@ npx --allow-git=root github:djerok/claude-openrouter --uninstall   # undo everyt
 After `--off` or `--on`, open a new terminal / reload VSCode for it to take effect.
 
 Two models are set up. Muse Ember 1.1 (free) answers everything. When you want the other
-one, GPT-6 Luna, type this inside Claude Code:
+one, DeepSeek V4.1 Flash, type this inside Claude Code:
 
 ```
 /model opus
 ```
 
-That switches to Luna. `/model sonnet` puts you back on Muse Ember. If Claude Code says
-`429` (too many requests), the free model is busy: switch to Luna for a while.
+That switches to DeepSeek. `/model sonnet` puts you back on Muse Ember. If Claude Code says
+`429` (too many requests), the free model is busy: switch to DeepSeek for a while.
 
 ---
 

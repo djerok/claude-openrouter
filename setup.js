@@ -71,9 +71,9 @@ const WANTED = {
     fuzzy: ['muse', 'ember', '1.1'],
   },
   b: {
-    label: 'GPT-6 Luna',
-    slug: 'openai/gpt-6-luna',
-    fuzzy: ['gpt-6', 'luna'],
+    label: 'DeepSeek V4.1 Flash',
+    slug: 'deepseek/deepseek-v4.1-flash-1017',
+    fuzzy: ['deepseek', 'v4.1', 'flash'],
   },
 };
 
@@ -2509,7 +2509,11 @@ async function install() {
   info(`default ${main.id} | opus slot ${secondary.id}`);
   info(`context window ${contextTokens.toLocaleString()} tokens`);
 
-  if (!hasFlag('--no-language-hint')) writeLanguageHint(main.id);
+  // Either slot can drift: /model opus puts the second model in charge of the
+  // whole session, so it gets the note too.
+  if (!hasFlag('--no-language-hint')) {
+    writeLanguageHint(DRIFTS_LANGUAGE.test(main.id) ? main.id : secondary.id);
+  }
 
   reportMcp();
   if (hasFlag('--efficient')) {

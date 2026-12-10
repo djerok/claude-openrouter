@@ -47,7 +47,7 @@ integration is a handful of environment variables in `~/.claude/settings.json`:
   "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
   "ANTHROPIC_AUTH_TOKEN": "sk-or-v1-...",
   "ANTHROPIC_MODEL": "meta/muse-ember-1.1:free",
-  "ANTHROPIC_DEFAULT_OPUS_MODEL": "openai/gpt-6-luna"
+  "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek/deepseek-v4.1-flash-1017"
 }
 ```
 
@@ -69,29 +69,31 @@ miss the extension.
 | slot | model | when |
 |---|---|---|
 | default, background | `meta/muse-ember-1.1:free` | everything |
-| `/model opus` | `openai/gpt-6-luna` | the alternative |
+| `/model opus` | `deepseek/deepseek-v4.1-flash-1017` | the alternative |
 
 The default is Meta's **Muse Ember 1.1, free endpoint**: $0 in, $0 out, 1M context, tool
-calls work through the Messages API (checked 2026-12-09). Luna is $0.10/M in, $0.50/M out.
-Both accept images. Slot `a` in the `WANTED` table is the default by choice, and price only
+calls work through the Messages API (checked 2026-12-09). The `/model opus` slot is the
+newest DeepSeek, **V4.1 Flash 1017**: $0.045/M in, $0.25/M out, 1M context, tool calls
+checked the same day. Both accept images. GPT-6 Luna held the opus slot before 2026-12-09. Slot `a` in the `WANTED` table is the default by choice, and price only
 decides which the installer labels cheap. The default before 2026-12-09 was
 `xiaomi/mimo-v2.6-pro`.
 
 **Free means rate-limited.** OpenRouter caps `:free` models per account, not per key
 (requests per minute and per day; the daily cap is higher once the account has bought
 credits). Claude Code sends several requests per prompt, so a room of people on one account
-can hit `429` on a busy day. `/model opus` moves that session to Luna, which is paid and
-not capped this way. If requests fail with "No endpoints found matching your data policy",
+can hit `429` on a busy day. `/model opus` moves that session to DeepSeek, which is paid
+(cheaply) and not capped this way. If requests fail with "No endpoints found matching your data policy",
 the account's privacy settings block free endpoints: allow them at
 <https://openrouter.ai/settings/privacy>.
 
-`--reliable` still means "make the pricier model the default", which now makes Luna the
-default. `--cheap` is accepted and does nothing, so scripts written for earlier defaults
+`--reliable` still means "make the pricier model the default", which now makes DeepSeek
+the default. `--cheap` is accepted and does nothing, so scripts written for earlier defaults
 still work.
 
-**Known rough edge on the previous default.** Everything below was measured on
+**Known rough edge on DeepSeek.** Everything below was measured on
 `deepseek/deepseek-v4-flash-0731`, the default before 2026-09-22. It has not been measured
-on MiMo or Luna yet. DeepSeek occasionally ended a tool-using turn in Claude Code with
+on V4.1 Flash, which is now the opus slot, so expect it there until shown otherwise; the
+reply guard (on by default) retries the case where a tool call is printed as text. DeepSeek occasionally ended a tool-using turn in Claude Code with
 no text at all — the tool runs, the turn ends normally, nothing is printed. Claude Code's
 debug log shows it exactly:
 
@@ -167,10 +169,11 @@ Claude Code could not encode.
 
 ### Caching
 
-Nothing to configure for Luna. Per OpenRouter's docs, *"Prompt caching with OpenAI is
-automated and does not require any additional configuration."* The same page does not
-mention Xiaomi, so whether MiMo caches has not been confirmed — the statusline's cache hit
-rate is the way to check. `cache_control` breakpoints are only needed for Anthropic, Qwen
+Nothing to configure. The 2026-12-09 test request to Muse Ember 1.1 already reported
+`cache_read_input_tokens`, so it caches without breakpoints. Whether DeepSeek V4.1 Flash
+caches through this route has not been confirmed here — the statusline's cache hit rate is
+the way to check. (GPT-6 Luna, the previous opus slot, cached automatically per OpenRouter's
+OpenAI docs.) `cache_control` breakpoints are only needed for Anthropic, Qwen
 and Gemini models, which this never routes to.
 
 ## What the installer does
@@ -229,7 +232,7 @@ which is why one file covers the CLI and the VSCode extension at once:
     "ANTHROPIC_SMALL_FAST_MODEL": "meta/muse-ember-1.1:free",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "meta/muse-ember-1.1:free",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "meta/muse-ember-1.1:free",
-    "ANTHROPIC_DEFAULT_OPUS_MODEL": "openai/gpt-6-luna",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek/deepseek-v4.1-flash-1017",
     "CLAUDE_CODE_SUBAGENT_MODEL": "meta/muse-ember-1.1:free",
     "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "1048576",
     "MAX_THINKING_TOKENS": "0",
@@ -319,8 +322,9 @@ Always write your replies in English, whatever language you reason in.
 It is there because DeepSeek and GLM, the earlier defaults, occasionally answered an English
 question in Chinese, and MiMo comes from a Chinese lab too (whether it drifts the same way has
 not been measured). No request parameter controls that, so an instruction is the only lever.
-It is written only when the configured model is from one of those families (MiMo was left out
-of the list by mistake until now), `--no-language-hint` skips it, and `--uninstall` removes it.
+It is written only when either configured model (default or `/model opus`) is from one of
+those families — with DeepSeek on the opus slot, that is every default install now.
+`--no-language-hint` skips it, and `--uninstall` removes it.
 
 **No style or tone rules are written.** An earlier version added a long "write like you are
 explaining to a smart 10-year-old" section; it is gone, and installing now *removes* it from
@@ -649,7 +653,7 @@ it was meant for.) Claude Code's own update setting is left as you have it.
 ## Statusline
 
 ```
-* gpt-6-luna (opus) | v59f677b cc 2.1.280 | ctx 12% | cache 91% | high | my-project | main | $0.0312
+* deepseek-v4.1-flash-1017 (opus) | v59f677b cc 2.1.280 | ctx 12% | cache 91% | high | my-project | main | $0.0312
 ```
 
 Every field comes from one Claude Code documents for status lines, not from
