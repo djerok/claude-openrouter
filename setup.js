@@ -61,14 +61,15 @@ const { execFileSync, spawnSync } = require('child_process');
 // that fails on the first prompt.
 //
 // a is the default, b is /model opus. That is the owner's choice, not a price
-// ranking. The default is Muse Ember 1.1's free endpoint: $0 per token, but
-// OpenRouter rate-limits free models per account (requests per minute and per
-// day), so a heavy day can see 429s -- /model opus switches to the paid one.
+// ranking. The default is Muse Ember (1.0), paid. OpenRouter has no paid Ember
+// 1.1 yet -- meta/muse-ember-1.1 returns "No endpoints found" (2026-12-10) --
+// and the free 1.1 endpoint is rate-limited per account, so a room of people
+// on one key hit 429s. Paid 1.0 is not capped that way.
 const WANTED = {
   a: {
-    label: 'Muse Ember 1.1',
-    slug: 'meta/muse-ember-1.1:free',
-    fuzzy: ['muse', 'ember', '1.1'],
+    label: 'Muse Ember',
+    slug: 'meta/muse-ember',
+    fuzzy: ['muse', 'ember'],
   },
   b: {
     label: 'DeepSeek V4.1 Flash',
@@ -578,6 +579,8 @@ function pickModel(catalogue, want) {
 
   const candidates = catalogue
     .filter((m) => !m.id.startsWith('~') && !m.id.endsWith(':batch'))
+    // A paid slug never falls back to a rate-limited :free variant.
+    .filter((m) => want.slug.endsWith(':free') || !m.id.endsWith(':free'))
     .filter((m) => want.fuzzy.every((t) => m.id.toLowerCase().includes(t)));
   if (!candidates.length) {
     die(`OpenRouter no longer lists "${want.slug}" and nothing matches [${want.fuzzy.join(', ')}].`,
@@ -706,7 +709,7 @@ const STATUSLINE_SOURCE = String.raw`#!/usr/bin/env node
  *
  * Reads the documented status line payload on stdin and prints one line:
  *
- *   * muse-ember-1.1:free (default) | v59f677b cc 2.1.280 | ctx 12% | cache 91% | proj | main
+ *   * muse-ember (default) | v59f677b cc 2.1.280 | ctx 12% | cache 91% | proj | main
  *
  * Every field here is one Claude Code documents for status lines
  * (context_window.used_percentage, prompt_cache.hit_ratio, cost.total_cost_usd,

@@ -46,7 +46,7 @@ integration is a handful of environment variables in `~/.claude/settings.json`:
 "env": {
   "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
   "ANTHROPIC_AUTH_TOKEN": "sk-or-v1-...",
-  "ANTHROPIC_MODEL": "meta/muse-ember-1.1:free",
+  "ANTHROPIC_MODEL": "meta/muse-ember",
   "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek/deepseek-v4.1-flash-1017"
 }
 ```
@@ -68,26 +68,27 @@ miss the extension.
 
 | slot | model | when |
 |---|---|---|
-| default, background | `meta/muse-ember-1.1:free` | everything |
+| default, background | `meta/muse-ember` | everything |
 | `/model opus` | `deepseek/deepseek-v4.1-flash-1017` | the alternative |
 
-The default is Meta's **Muse Ember 1.1, free endpoint**: $0 in, $0 out, 1M context, tool
-calls work through the Messages API (checked 2026-12-09). The `/model opus` slot is the
+The default is Meta's **Muse Ember** (1.0, paid): $0.10/M in, $0.50/M out, 1M context, tool
+calls and prompt caching work through the Messages API (checked 2026-12-10). The `/model opus` slot is the
 newest DeepSeek, **V4.1 Flash 1017**: $0.045/M in, $0.25/M out, 1M context, tool calls
 checked the same day. Both accept images. GPT-6 Luna held the opus slot before 2026-12-09. Slot `a` in the `WANTED` table is the default by choice, and price only
-decides which the installer labels cheap. The default before 2026-12-09 was
-`xiaomi/mimo-v2.6-pro`.
+decides which the installer labels cheap. Earlier defaults: the free
+Muse Ember 1.1 endpoint `meta/muse-ember-1.1:free` (2026-12-09 to 2026-12-10), and
+`xiaomi/mimo-v2.6-pro` before that.
 
-**Free means rate-limited.** OpenRouter caps `:free` models per account, not per key
-(requests per minute and per day; the daily cap is higher once the account has bought
-credits). Claude Code sends several requests per prompt, so a room of people on one account
-can hit `429` on a busy day. `/model opus` moves that session to DeepSeek, which is paid
-(cheaply) and not capped this way. If requests fail with "No endpoints found matching your data policy",
-the account's privacy settings block free endpoints: allow them at
+**Why not Ember 1.1?** OpenRouter only serves it as a `:free` endpoint so far —
+`meta/muse-ember-1.1` returns "No endpoints found" (checked 2026-12-10). Free models are
+capped per account, not per key (requests per minute and per day), and Claude Code sends
+several requests per prompt, so a room of people on one account hits `429` on a busy day.
+To use it anyway, set `WANTED.a.slug` to `meta/muse-ember-1.1:free`; if requests then fail
+with "No endpoints found matching your data policy", allow free endpoints at
 <https://openrouter.ai/settings/privacy>.
 
-`--reliable` still means "make the pricier model the default", which now makes DeepSeek
-the default. `--cheap` is accepted and does nothing, so scripts written for earlier defaults
+`--reliable` still means "make the pricier model the default". Ember is now the pricier
+of the two, so it changes nothing. `--cheap` is accepted and does nothing, so scripts written for earlier defaults
 still work.
 
 **Known rough edge on DeepSeek.** Everything below was measured on
@@ -169,8 +170,8 @@ Claude Code could not encode.
 
 ### Caching
 
-Nothing to configure. The 2026-12-09 test request to Muse Ember 1.1 already reported
-`cache_read_input_tokens`, so it caches without breakpoints. Whether DeepSeek V4.1 Flash
+Nothing to configure. A 2026-12-10 test sent the same ~12k-token prompt to Muse Ember twice;
+the second reported 11,892 `cache_read_input_tokens`, so it caches without breakpoints. Whether DeepSeek V4.1 Flash
 caches through this route has not been confirmed here — the statusline's cache hit rate is
 the way to check. (GPT-6 Luna, the previous opus slot, cached automatically per OpenRouter's
 OpenAI docs.) `cache_control` breakpoints are only needed for Anthropic, Qwen
@@ -227,13 +228,13 @@ which is why one file covers the CLI and the VSCode extension at once:
     "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
     "ANTHROPIC_AUTH_TOKEN": "sk-or-v1-REPLACE-ME",
     "ANTHROPIC_API_KEY": "",
-    "ANTHROPIC_MODEL": "meta/muse-ember-1.1:free",
-    "ANTHROPIC_DEFAULT_MODEL": "meta/muse-ember-1.1:free",
-    "ANTHROPIC_SMALL_FAST_MODEL": "meta/muse-ember-1.1:free",
-    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "meta/muse-ember-1.1:free",
-    "ANTHROPIC_DEFAULT_SONNET_MODEL": "meta/muse-ember-1.1:free",
+    "ANTHROPIC_MODEL": "meta/muse-ember",
+    "ANTHROPIC_DEFAULT_MODEL": "meta/muse-ember",
+    "ANTHROPIC_SMALL_FAST_MODEL": "meta/muse-ember",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "meta/muse-ember",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "meta/muse-ember",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek/deepseek-v4.1-flash-1017",
-    "CLAUDE_CODE_SUBAGENT_MODEL": "meta/muse-ember-1.1:free",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "meta/muse-ember",
     "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "1048576",
     "MAX_THINKING_TOKENS": "0",
     "API_TIMEOUT_MS": "600000",
@@ -283,7 +284,7 @@ curl https://openrouter.ai/api/v1/messages \
   -H "Authorization: Bearer sk-or-v1-..." \
   -H "anthropic-version: 2023-06-01" \
   -H "content-type: application/json" \
-  -d '{"model":"meta/muse-ember-1.1:free","max_tokens":64,
+  -d '{"model":"meta/muse-ember","max_tokens":64,
        "messages":[{"role":"user","content":"say routed"}]}'
 ```
 
@@ -420,7 +421,7 @@ your machine — and Claude Code's own version. It sits near the front because t
 long statusline is what a narrow terminal cuts off:
 
 ```
-* muse-ember-1.1:free (default) | v20d0269 cc 2.1.280 | ctx 12% | my-project | main | $0.0031
+* muse-ember (default) | v20d0269 cc 2.1.280 | ctx 12% | my-project | main | $0.0031
 ```
 
 It changes as things happen:
